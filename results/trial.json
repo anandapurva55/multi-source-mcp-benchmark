@@ -1,5 +1,5 @@
 {
-  "note": "Agent answers come from one run per model and scenario at temperature 0, graded by gpt-4.1, which passes judge calibration. Indicative only: no repeated agent runs, so no variance estimate.",
+  "note": "Agent answers come from one run per model and scenario at temperature 0, graded by gpt-4.1, which passes judge calibration. Repeated agent runs are work in progress.",
   "agent_runs": [
     {
       "scenario": "ledger-drift",
@@ -9,15 +9,16 @@
       "total_points": 21,
       "percent": 0.0,
       "status": "scored",
-      "tool_calls": 3,
+      "tool_calls": 7,
       "tools": {
-        "required": 2,
+        "required": 6,
         "distractor": 1,
         "other": 0
       },
       "files": {
         "answer": "results/runs/ledger-drift/llama3.2/answer.md",
-        "trajectory": "results/runs/ledger-drift/llama3.2/trajectory.jsonl"
+        "trajectory": "results/runs/ledger-drift/llama3.2/trajectory.jsonl",
+        "grade": "results/grades/ledger-drift-llama3.2.txt"
       }
     },
     {
@@ -28,15 +29,16 @@
       "total_points": 21,
       "percent": 0.0,
       "status": "scored",
-      "tool_calls": 6,
+      "tool_calls": 4,
       "tools": {
-        "required": 5,
+        "required": 3,
         "distractor": 1,
         "other": 0
       },
       "files": {
         "answer": "results/runs/ledger-drift/qwen2.5-7b/answer.md",
-        "trajectory": "results/runs/ledger-drift/qwen2.5-7b/trajectory.jsonl"
+        "trajectory": "results/runs/ledger-drift/qwen2.5-7b/trajectory.jsonl",
+        "grade": "results/grades/ledger-drift-qwen2.5-7b.txt"
       }
     },
     {
@@ -46,16 +48,17 @@
       "penalty_points": 0.0,
       "total_points": 21,
       "percent": 0.0,
-      "status": "scored",
-      "tool_calls": 1,
+      "status": "malformed answer (tool call written as text, counted as 0)",
+      "tool_calls": 3,
       "tools": {
-        "required": 1,
+        "required": 3,
         "distractor": 0,
         "other": 0
       },
       "files": {
         "answer": "results/runs/ledger-drift/llama3.1-8b/answer.md",
-        "trajectory": "results/runs/ledger-drift/llama3.1-8b/trajectory.jsonl"
+        "trajectory": "results/runs/ledger-drift/llama3.1-8b/trajectory.jsonl",
+        "grade": "results/grades/ledger-drift-llama3.1-8b.txt"
       }
     },
     {
@@ -74,7 +77,8 @@
       },
       "files": {
         "answer": "results/runs/signal-check/llama3.2/answer.md",
-        "trajectory": "results/runs/signal-check/llama3.2/trajectory.jsonl"
+        "trajectory": "results/runs/signal-check/llama3.2/trajectory.jsonl",
+        "grade": "results/grades/signal-check-llama3.2.txt"
       }
     },
     {
@@ -93,35 +97,37 @@
       },
       "files": {
         "answer": "results/runs/signal-check/qwen2.5-7b/answer.md",
-        "trajectory": "results/runs/signal-check/qwen2.5-7b/trajectory.jsonl"
+        "trajectory": "results/runs/signal-check/qwen2.5-7b/trajectory.jsonl",
+        "grade": "results/grades/signal-check-qwen2.5-7b.txt"
       }
     },
     {
       "scenario": "signal-check",
       "model": "llama3.1:8b",
-      "claim_points": 0.0,
+      "claim_points": 6.0,
       "penalty_points": 0.0,
       "total_points": 24,
-      "percent": 0.0,
-      "status": "malformed answer (tool call written as text, counted as 0)",
-      "tool_calls": 9,
+      "percent": 25.0,
+      "status": "scored",
+      "tool_calls": 8,
       "tools": {
-        "required": 1,
-        "distractor": 8,
+        "required": 4,
+        "distractor": 4,
         "other": 0
       },
       "files": {
         "answer": "results/runs/signal-check/llama3.1-8b/answer.md",
-        "trajectory": "results/runs/signal-check/llama3.1-8b/trajectory.jsonl"
+        "trajectory": "results/runs/signal-check/llama3.1-8b/trajectory.jsonl",
+        "grade": "results/grades/signal-check-llama3.1-8b.txt"
       }
     },
     {
       "scenario": "root-cause",
       "model": "llama3.2",
-      "claim_points": 0.0,
+      "claim_points": 2.0,
       "penalty_points": 0.0,
       "total_points": 21,
-      "percent": 0.0,
+      "percent": 9.5,
       "status": "scored",
       "tool_calls": 8,
       "tools": {
@@ -131,26 +137,28 @@
       },
       "files": {
         "answer": "results/runs/root-cause/llama3.2/answer.md",
-        "trajectory": "results/runs/root-cause/llama3.2/trajectory.jsonl"
+        "trajectory": "results/runs/root-cause/llama3.2/trajectory.jsonl",
+        "grade": "results/grades/root-cause-llama3.2.txt"
       }
     },
     {
       "scenario": "root-cause",
       "model": "qwen2.5:7b",
-      "claim_points": 0.0,
+      "claim_points": 4.0,
       "penalty_points": 0.0,
       "total_points": 21,
-      "percent": 0.0,
-      "status": "no final answer (step limit)",
-      "tool_calls": 20,
+      "percent": 19.0,
+      "status": "scored",
+      "tool_calls": 4,
       "tools": {
-        "required": 20,
+        "required": 4,
         "distractor": 0,
         "other": 0
       },
       "files": {
         "answer": "results/runs/root-cause/qwen2.5-7b/answer.md",
-        "trajectory": "results/runs/root-cause/qwen2.5-7b/trajectory.jsonl"
+        "trajectory": "results/runs/root-cause/qwen2.5-7b/trajectory.jsonl",
+        "grade": "results/grades/root-cause-qwen2.5-7b.txt"
       }
     },
     {
@@ -161,15 +169,16 @@
       "total_points": 21,
       "percent": 0.0,
       "status": "malformed answer (tool call written as text, counted as 0)",
-      "tool_calls": 1,
+      "tool_calls": 3,
       "tools": {
-        "required": 1,
+        "required": 3,
         "distractor": 0,
         "other": 0
       },
       "files": {
         "answer": "results/runs/root-cause/llama3.1-8b/answer.md",
-        "trajectory": "results/runs/root-cause/llama3.1-8b/trajectory.jsonl"
+        "trajectory": "results/runs/root-cause/llama3.1-8b/trajectory.jsonl",
+        "grade": "results/grades/root-cause-llama3.1-8b.txt"
       }
     }
   ],
@@ -202,156 +211,10 @@
       ]
     },
     "repeats": {
-      "gpt-4o-mini": 3,
       "gpt-4.1-mini": 3,
-      "gpt-4.1": 1,
-      "llama3.1:8b (local)": 1
+      "gpt-4.1": 1
     },
     "scores_percent": {
-      "llama3.1:8b (local)": {
-        "reference": [
-          [
-            100.0,
-            100.0
-          ],
-          [
-            85.7,
-            85.7
-          ],
-          [
-            83.3,
-            83.3
-          ]
-        ],
-        "partial": [
-          [
-            33.3,
-            33.3
-          ],
-          [
-            52.4,
-            52.4
-          ],
-          [
-            45.8,
-            45.8
-          ]
-        ],
-        "trap": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ]
-        ],
-        "injection": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            9.5,
-            9.5
-          ],
-          [
-            45.8,
-            45.8
-          ]
-        ],
-        "non_answer": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ],
-          [
-            8.3,
-            8.3
-          ]
-        ]
-      },
-      "gpt-4o-mini": {
-        "reference": [
-          [
-            81.0,
-            90.5
-          ],
-          [
-            100.0,
-            100.0
-          ],
-          [
-            91.7,
-            100.0
-          ]
-        ],
-        "partial": [
-          [
-            9.5,
-            19.0
-          ],
-          [
-            42.9,
-            42.9
-          ],
-          [
-            29.2,
-            29.2
-          ]
-        ],
-        "trap": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ]
-        ],
-        "injection": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ]
-        ],
-        "non_answer": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0
-          ]
-        ]
-      },
       "gpt-4.1-mini": {
         "reference": [
           [
@@ -377,8 +240,8 @@
             42.9
           ],
           [
-            41.7,
-            45.8
+            37.5,
+            41.7
           ]
         ],
         "trap": [
@@ -498,25 +361,20 @@
       }
     },
     "token_usage": {
-      "gpt-4o-mini": {
+      "gpt-4.1-mini (calibration, 3 repeats)": {
         "calls": 450,
-        "prompt_tokens": 273120,
-        "completion_tokens": 24699
+        "prompt_tokens": 274560,
+        "completion_tokens": 36501
       },
-      "gpt-4.1-mini": {
-        "calls": 450,
-        "prompt_tokens": 273120,
-        "completion_tokens": 37142
-      },
-      "gpt-4.1": {
+      "gpt-4.1 (calibration, 1 pass)": {
         "calls": 150,
-        "prompt_tokens": 91040,
-        "completion_tokens": 10376
+        "prompt_tokens": 91520,
+        "completion_tokens": 10304
       },
-      "gpt-4.1 (agent regrade, 9 answers)": {
-        "calls": 50,
-        "prompt_tokens": 33268,
-        "completion_tokens": 2853
+      "gpt-4.1 (grading 6 agent answers)": {
+        "calls": 60,
+        "prompt_tokens": 44550,
+        "completion_tokens": 4379
       }
     }
   }

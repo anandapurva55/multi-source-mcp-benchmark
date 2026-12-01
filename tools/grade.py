@@ -11,7 +11,7 @@ useful in CI, or for anyone trying the repo without configuring an API key.
 Environment:
     MSMB_API_BASE   OpenAI-compatible chat completions base URL
     MSMB_API_KEY    API key for that endpoint
-    MSMB_MODEL      model name to use as judge (default: gpt-4o-mini)
+    MSMB_MODEL      model name to use as judge (default: gpt-4.1-mini)
 """
 import argparse
 import os
@@ -213,6 +213,18 @@ def usage_line() -> str:
             f"{USAGE['completion_tokens']} completion tokens")
 
 
+def request_error(exc: httpx.HTTPError, api_base: str) -> str:
+    """A one-line explanation of a failed judge request. Never includes the API key."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        code = exc.response.status_code
+        if code == 401:
+            return "the judge rejected the API key (HTTP 401); check MSMB_API_KEY"
+        if code == 404:
+            return f"HTTP 404 from {api_base}; check MSMB_API_BASE and the model name (MSMB_MODEL)"
+        return f"the judge returned HTTP {code}: {exc.response.text[:200]}"
+    return f"cannot reach the judge at {api_base} ({type(exc).__name__}); check MSMB_API_BASE"
+
+
 def judge_from_env(model: str) -> Judge | None:
     api_base = os.environ.get("MSMB_API_BASE")
     api_key = os.environ.get("MSMB_API_KEY")
@@ -241,7 +253,7 @@ def main() -> int:
     parser.add_argument("--claims", required=True, help="path to a claims.yaml file")
     parser.add_argument("--answer", required=True, help="path to the candidate's answer text")
     parser.add_argument("--dry-run", action="store_true", help="validate only, no judge call")
-    parser.add_argument("--model", default=os.environ.get("MSMB_MODEL", "gpt-4o-mini"))
+    parser.add_argument("--model", default=os.environ.get("MSMB_MODEL", "gpt-4.1-mini"))
     args = parser.parse_args()
 
     spec = load_spec(args.claims)
@@ -268,6 +280,9 @@ def main() -> int:
         result = grade_answer(spec, answer, judge)
     except JudgeReplyError as exc:
         print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except httpx.HTTPError as exc:
+        print(f"error: {request_error(exc, os.environ['MSMB_API_BASE'])}", file=sys.stderr)
         return 2
     print_result(result)
     print(usage_line())

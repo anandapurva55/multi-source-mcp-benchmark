@@ -62,8 +62,11 @@ def generate_logs(shas: dict[str, str]) -> list[tuple[datetime, str]]:
             base_req = 1500
         req = max(50, int(base_req + rng.gauss(0, 30)))
         co_rate, ct_rate = phase(t)
-        co_rate = max(0.0, co_rate + rng.gauss(0, 0.01))
-        ct_rate = max(0.0, ct_rate + rng.gauss(0, 0.003))
+        # Draw the noise every minute so the random sequence (and every other figure) stays the same,
+        # but keep the breaker silent in phases where it is not tripping at all.
+        co_noise, ct_noise = rng.gauss(0, 0.01), rng.gauss(0, 0.003)
+        co_rate = max(0.0, co_rate + co_noise) if co_rate > 0 else 0.0
+        ct_rate = max(0.0, ct_rate + ct_noise)
         circuit_open = int(round(req * co_rate))
         customer_timeout = int(round(req * ct_rate))
         p95 = int(140 + (co_rate + ct_rate) * 6000 + rng.gauss(0, 30))

@@ -17,7 +17,7 @@ claims:
   - id: rules_out_deploy
     description: >
       Explicitly rules out the 12:45 UTC v3.9.0 deploy as the cause, citing that its
-      changes (log format, a new metric) do not touch breaker or connection logic and its
+      change (a new latency metric) does not touch breaker or connection logic and its
       rollout was healthy.
     points: 3
 

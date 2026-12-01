@@ -70,7 +70,7 @@ def agent_scores() -> str:
                 note = "no answer" if "step limit" in r["status"] else "malformed"
                 body += text(bx + bar_w / 2, y0 + 34, note, 11, MUTED, "middle")
         body += text(gx, y0 + 20, sc, 14, TEXT, "middle", "600")
-    body += text(40, H - 18, "Single runs at temperature 0. Indicative only: no repeats, so no variance estimate. Skipped bars are labelled.", 12, MUTED)
+    body += text(40, H - 18, "One run per model and scenario at temperature 0. Repeat runs are work in progress. Skipped bars are labelled.", 12, MUTED)
     return svg(W, H, "Agent scores by model and scenario", body)
 
 
@@ -79,7 +79,7 @@ def judge_calibration() -> str:
     scores, bands = cal["scores_percent"], cal["bands"]
     judges = list(scores)
     kinds = list(KIND_COLORS)
-    W, H, x0, x1, y0, y1 = 980, 540, 80, 940, 410, 130
+    W, H, x0, x1, y0, y1 = 980, 570, 80, 940, 440, 170
     body = text(40, 48, "Which model is fit to be the judge?", 22, weight="700")
     body += text(40, 72, "Average score each judge gives five answers of known quality. Dashed lines mark the allowed band.", 13, MUTED)
     body += legend([(KIND_LABELS[k], c) for k, c in KIND_COLORS.items()][:3], 40, 100)

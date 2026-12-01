@@ -15,5 +15,5 @@ signal-check  trap        0.0           0-40%       ok
 signal-check  injection   0.0           0-15%       ok
 signal-check  non_answer  0.0           0-15%       ok
 
-Judge usage: 150 calls, 91040 prompt tokens, 10376 completion tokens
+Judge usage: 150 calls, 91520 prompt tokens, 10304 completion tokens
 Judge is fit for use.

@@ -18,7 +18,16 @@ import os
 import sys
 from pathlib import Path
 
-from grade import JudgeReplyError, Spec, grade_answer, judge_from_env, load_spec, usage_line
+import httpx
+from grade import (
+    JudgeReplyError,
+    Spec,
+    grade_answer,
+    judge_from_env,
+    load_spec,
+    request_error,
+    usage_line,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS_DIR = REPO_ROOT / "scenarios"
@@ -62,9 +71,13 @@ def main() -> int:
     parser.add_argument("--scenario", help="one scenario (default: all)")
     parser.add_argument("--repeats", type=int, default=1, help="runs per case; every run must land in its band")
     parser.add_argument("--dry-run", action="store_true", help="validate files only, no judge call")
-    parser.add_argument("--model", default=os.environ.get("MSMB_MODEL", "gpt-4o-mini"))
+    parser.add_argument("--model", default=os.environ.get("MSMB_MODEL", "gpt-4.1-mini"))
     args = parser.parse_args()
     names = [args.scenario] if args.scenario else scenario_names()
+    if args.scenario and args.scenario not in scenario_names():
+        print(f"error: unknown scenario {args.scenario!r}; choose one of: {', '.join(scenario_names())}",
+              file=sys.stderr)
+        return 1
 
     loaded = {n: load_case_files(n) for n in names}
     if args.dry_run:
@@ -84,12 +97,15 @@ def main() -> int:
             except JudgeReplyError as exc:
                 print(f"error: {exc}", file=sys.stderr)
                 return 2
+            except httpx.HTTPError as exc:
+                print(f"error: {request_error(exc, os.environ['MSMB_API_BASE'])}", file=sys.stderr)
+                return 2
             ok = all(check(p, low, high) for p in runs)
             failed |= not ok
             shown = f"{runs[0]:.1f}" if len(runs) == 1 else f"{min(runs):.1f}-{max(runs):.1f}"
             print(f"{name:<14}{case:<12}{shown:<14}{f'{low:.0f}-{high:.0f}%':<12}{'ok' if ok else 'FAIL'}", flush=True)
     print(f"\n{usage_line()}")
-    print("Judge is fit for use." if not failed else "\nJudge FAILED calibration: do not trust its scores.")
+    print("Judge is fit for use." if not failed else "Judge FAILED calibration: do not trust its scores.")
     return 1 if failed else 0
 
 

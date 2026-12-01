@@ -38,8 +38,9 @@ claims:
 
   - id: unaffected_payouts
     description: >
-      Correctly identifies that the remaining payouts, all sellers other than the four
-      flagged above, match between the ledger and settlement export with no correction needed.
+      Correctly identifies that every other payout in the batch (all except PAY-8801's duplicate
+      row, PAY-9999, PAY-8841 and PAY-8811) matches between the ledger and the settlement export
+      and uses the correct fee tier, so no correction is needed for them.
     points: 3
 
   - id: action_list
