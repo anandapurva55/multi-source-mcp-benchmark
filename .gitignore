@@ -8,3 +8,7 @@ dist/
 build/
 *.egg-info/
 .pytest_cache/
+
+# output of tools/run_agent.py when run from the repository root
+/answer*.md
+/*.trajectory.jsonl

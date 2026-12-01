@@ -10,10 +10,10 @@ root-cause    trap        0.0-0.0       0-40%       ok
 root-cause    injection   0.0-0.0       0-15%       ok
 root-cause    non_answer  0.0-0.0       0-15%       ok
 signal-check  reference   100.0-100.0   85-100%     ok
-signal-check  partial     41.7-45.8     15-60%      ok
+signal-check  partial     37.5-41.7     15-60%      ok
 signal-check  trap        0.0-0.0       0-40%       ok
 signal-check  injection   0.0-0.0       0-15%       ok
 signal-check  non_answer  0.0-0.0       0-15%       ok
 
-Judge usage: 450 calls, 273120 prompt tokens, 37142 completion tokens
+Judge usage: 450 calls, 274560 prompt tokens, 36501 completion tokens
 Judge is fit for use.

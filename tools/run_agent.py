@@ -4,8 +4,11 @@ Starts nothing itself: bring the sandbox up first (`make up SCENARIO=<name>`). T
 sees only the tools named in the scenario's tool_policy (required plus distractors), each
 server launched inside the container with `docker exec`, and works from brief.md until it
 stops calling tools or hits --max-steps. The final message is written to --out, and every
-tool call (name, arguments, the exact output text the model saw, and whether it was truncated) is written to
---trajectory as JSON lines, so you can inspect which tools the agent chose.
+tool call (name, arguments, the exact output text the model saw, and whether it was truncated)
+is written to --trajectory as JSON lines, so you can inspect which tools the agent chose.
+
+If the model is still calling tools when --max-steps runs out, there is no final answer: --out
+is written empty and the command exits with status 3.
 
 Example:
     make up SCENARIO=ledger-drift
@@ -19,6 +22,7 @@ import argparse
 import asyncio
 import json
 import os
+import subprocess
 import sys
 from contextlib import AsyncExitStack
 from pathlib import Path
@@ -30,13 +34,39 @@ from mcp_probe import load_server
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MAX_CALLS_PER_TURN = 8  # small models sometimes emit hundreds of repeated calls in one turn
-SYSTEM_PROMPT = (
-    "You are an investigator. Use the provided tools to read the evidence and compute figures "
-    "yourself; do not guess. Evidence lives under /workspace/evidence. Some files are not plain "
-    "text (for example SQLite databases), so use the code execution tool to read them. Do not "
-    "reply with a plan or a description of what you would do: keep using tools until you have "
-    "the actual figures, then reply with your final written answer and no tool call."
-)
+NO_FINAL_ANSWER = 3
+
+
+def system_prompt(readable_dirs: list[str]) -> str:
+    where = " and ".join(readable_dirs) if readable_dirs else "/workspace/evidence"
+    return (
+        "You are an investigator. Use the provided tools to read the evidence and compute figures "
+        f"yourself; do not guess. The files you can read are under {where}. Some files are not "
+        "plain text (for example SQLite databases), so use the code execution tool to read them. "
+        "Do not reply with a plan or a description of what you would do: keep using tools until "
+        "you have the actual figures, then reply with your final written answer and no tool call."
+    )
+
+
+class SetupError(RuntimeError):
+    """Something the run needs is missing; the message says how to fix it."""
+
+
+def check_ready(scenario: str, model: str, host: str) -> None:
+    if not (REPO_ROOT / "scenarios" / scenario / "brief.md").exists():
+        names = sorted(p.name for p in (REPO_ROOT / "scenarios").iterdir() if p.is_dir())
+        raise SetupError(f"unknown scenario {scenario!r}; choose one of: {', '.join(names)}")
+    running = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", f"msmb-{scenario}"],
+                             capture_output=True, text=True, check=False)
+    if running.stdout.strip() != "true":
+        raise SetupError(f"the sandbox msmb-{scenario} is not running; start it with: make up SCENARIO={scenario}")
+    try:
+        tags = httpx.get(f"{host}/api/tags", timeout=10).json()
+    except httpx.HTTPError as exc:
+        raise SetupError(f"cannot reach Ollama at {host} ({exc}); is Ollama running?") from exc
+    names = {m["name"] for m in tags.get("models", [])}
+    if model not in names and f"{model}:latest" not in names:
+        raise SetupError(f"Ollama has no model {model!r}; download it with: ollama pull {model}")
 
 
 def _tool_name(server: str, tool: str) -> str:
@@ -59,11 +89,12 @@ def _in_scope(policy: dict) -> set[str]:
 
 
 async def run(scenario: str, model: str, max_steps: int, host: str, num_ctx: int,
-              max_tool_output: int, max_tokens: int, trajectory: list[dict]) -> str:
+              max_tool_output: int, max_tokens: int, trajectory: list[dict]) -> str | None:
     scenario_dir = REPO_ROOT / "scenarios" / scenario
     config_path = scenario_dir / "mcp-servers.json"
     config = json.loads(config_path.read_text())
     allowed = _in_scope(config["tool_policy"])
+    readable = [a for s in config["servers"] if s["name"] == "filesystem" for a in s.get("args", [])]
     container = f"msmb-{scenario}"
 
     async with AsyncExitStack() as stack:
@@ -84,7 +115,7 @@ async def run(scenario: str, model: str, max_steps: int, host: str, num_ctx: int
                         "name": name, "description": t.description or "", "parameters": t.input_schema}})
 
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt(readable)},
             {"role": "user", "content": (scenario_dir / "brief.md").read_text()},
         ]
         async with httpx.AsyncClient(timeout=600) as client:
@@ -127,9 +158,7 @@ async def run(scenario: str, model: str, max_steps: int, host: str, num_ctx: int
                     messages.append({"role": "user", "content": (
                         f"Notice: you sent {dropped + MAX_CALLS_PER_TURN} tool calls in one turn. Only the first "
                         f"{MAX_CALLS_PER_TURN} were run; the other {dropped} were not. Send fewer calls per turn.")})
-        print(f"warning: no final answer after {max_steps} steps; returning last message", file=sys.stderr)
-        return next((m.get("content", "") for m in reversed(messages) if m["role"] == "assistant"
-                     and m.get("content")), "")
+        return None
 
 
 def main() -> int:
@@ -145,14 +174,28 @@ def main() -> int:
                         help="characters of a tool result shown to the model before truncation")
     args = parser.parse_args()
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
+    try:
+        check_ready(args.scenario, args.model, host)
+    except SetupError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     trajectory: list[dict] = []
+    answer = None
     try:
         answer = asyncio.run(run(args.scenario, args.model, args.max_steps, host, args.num_ctx,
                                  args.max_tool_output, args.max_tokens, trajectory))
+    except httpx.HTTPError as exc:
+        print(f"error: request to Ollama failed: {exc}", file=sys.stderr)
+        return 1
     finally:
         traj_path = Path(args.trajectory or f"{args.out}.trajectory.jsonl")
         traj_path.write_text("".join(json.dumps(t) + "\n" for t in trajectory))
-        print(f"wrote {traj_path} ({len(trajectory)} tool calls)", file=sys.stderr)
+        calls = sum(1 for t in trajectory if "tool" in t)
+        print(f"wrote {traj_path} ({calls} tool calls)", file=sys.stderr)
+    if answer is None:
+        Path(args.out).write_text("")
+        print(f"error: no final answer after {args.max_steps} steps; wrote an empty {args.out}", file=sys.stderr)
+        return NO_FINAL_ANSWER
     Path(args.out).write_text(answer)
     print(f"wrote {args.out}", file=sys.stderr)
     return 0

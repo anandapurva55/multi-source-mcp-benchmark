@@ -155,3 +155,10 @@ def test_descriptions_have_no_stray_newlines():
         spec = load_spec(SCENARIOS / name / "evaluation" / "claims.yaml")
         assert all("\n" not in i.description and i.description == i.description.strip()
                    for i in spec.claims + spec.penalties)
+
+
+def test_default_judge_is_the_one_the_readme_recommends():
+    root = Path(__file__).resolve().parents[1]
+    for tool in ("grade.py", "calibrate.py"):
+        assert 'os.environ.get("MSMB_MODEL", "gpt-4.1-mini")' in (root / "tools" / tool).read_text()
+    assert "default%20judge-GPT--4.1%20mini" in (root / "README.md").read_text()

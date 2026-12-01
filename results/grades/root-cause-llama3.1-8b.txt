@@ -1,1 +1,1 @@
-not graded: empty or malformed answer
+not graded: tool call written as text, counted as 0

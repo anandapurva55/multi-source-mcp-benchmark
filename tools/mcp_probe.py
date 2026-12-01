@@ -19,6 +19,7 @@ Examples:
 import argparse
 import asyncio
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -78,6 +79,12 @@ def main() -> None:
     p_call.add_argument("--args", default="{}", help="JSON object of tool arguments")
 
     args = parser.parse_args()
+    if args.container:
+        state = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", args.container],
+                               capture_output=True, text=True, check=False)
+        if state.stdout.strip() != "true":
+            raise SystemExit(f"error: container {args.container} is not running (is Docker running, "
+                             "and did you run make up SCENARIO=<name>?)")
     params = load_server(args.config, args.server, args.container)
 
     if args.cmd == "list-tools":
